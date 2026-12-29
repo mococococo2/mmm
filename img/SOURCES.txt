@@ -1,0 +1,16 @@
+BRAND ASSETS — now embedded.
+
+The real logo and the Wall Street photo of Nathan have been embedded
+directly into the pages (as data URIs) and are also stored here at full
+resolution:
+
+  logo.svg       — original vector logo (6400x6400)
+  logo.png       — rasterized, transparent background (used inline)
+  hero.jpg       — Nathan / Wall Street photo (homepage hero)
+  nathan.jpg     — same photo (Meet Nathan banner + portrait)
+  ecosystem.jpg  — same photo (Products section)
+
+Nothing to do — the site is fully self-contained and shows the real
+imagery everywhere, including offline. To swap an image later, replace
+the file here AND the matching data: URI in the HTML, or point the
+<img src> back to these local files.

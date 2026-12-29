@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+<rect width="1600" height="1000" fill="#0A0A0A"/>
+<g stroke="#1c1c1c" stroke-width="1">
+<path d="M0 250H1600M0 500H1600M0 750H1600M400 0V1000M800 0V1000M1200 0V1000"/></g>
+<path d="M120 760L360 470L560 600L820 300L1080 470L1320 210L1500 360" stroke="#E11D2A" stroke-width="4" opacity="0.85"/>
+<circle cx="820" cy="300" r="9" fill="#E11D2A"/><circle cx="1320" cy="210" r="9" fill="#E11D2A"/>
+<text x="980" y="540" font-family="Arial Black,Impact,sans-serif" font-size="560" font-weight="900" fill="#121212">M</text>
+<radialGradient id="g" cx="78%" cy="20%" r="70%"><stop offset="0" stop-color="#E11D2A" stop-opacity="0.30"/><stop offset="1" stop-color="#0A0A0A" stop-opacity="0"/></radialGradient>
+<rect width="1600" height="1000" fill="url(#g)"/>
+</svg>
