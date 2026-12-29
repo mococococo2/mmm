@@ -86,7 +86,7 @@ section{position:relative;z-index:2}
 
 /* modules */
 .mods{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.mcard{position:relative;border:1px solid var(--line-soft);border-radius:8px;background:var(--ink-2);overflow:hidden;transition:.4s var(--ease);display:flex;flex-direction:column}
+.mcard{cursor:pointer;position:relative;border:1px solid var(--line-soft);border-radius:8px;background:var(--ink-2);overflow:hidden;transition:.4s var(--ease);display:flex;flex-direction:column}
 .mcard:hover{border-color:rgba(225,29,42,.4);transform:translateY(-5px)}
 .mcard .top{padding:26px 26px 0;display:flex;justify-content:space-between;align-items:flex-start}
 .mcard .tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
@@ -209,7 +209,7 @@ footer .lnk a:hover{color:var(--red)}
   <canvas id="glHero"></canvas>
   <div class="wrap">
     <div class="kbuilt">The Member Platform <span>·</span> Options <span>·</span> LEAPS <span>·</span> Shares</div>
-    <h1>The coolest place to <em>actually get good.</em></h1>
+    <h1>Learn to trade <em>with real reps.</em></h1>
     <p>Paper-trade options, LEAPS and shares. Visualize every payoff before you risk a dollar. Journal it, talk it through with the room, and run the curriculum until it's instinct.</p>
     <div class="cta-row">
       <a href="products.html" class="btn btn-red">Subscribe — from $49.99/mo <span class="ar">→</span></a>
@@ -245,7 +245,7 @@ footer .lnk a:hover{color:var(--red)}
     </div>
     <div class="mods">
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="options" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Options &amp; LEAPS Desk</span><span class="tag d">Payoff</span></div>
         <h3>See the payoff before you enter</h3>
         <p>Long calls, puts, covered calls, spreads, cash-secured puts and LEAPS — exact payoff at expiration, breakevens and max risk, charted instantly.</p>
@@ -256,7 +256,7 @@ footer .lnk a:hover{color:var(--red)}
         </div>
       </div>
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="practice" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Paper Trading Desk</span><span class="tag d">$100K</span></div>
         <h3>Trade before you risk a dollar</h3>
         <p>$100,000 simulated. Real tickers, live-style fills, full positions and P&amp;L. Where mistakes are free and reps are everything.</p>
@@ -267,7 +267,7 @@ footer .lnk a:hover{color:var(--red)}
         </div>
       </div>
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="markets" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Live Markets</span><span class="tag d">Real-time</span></div>
         <h3>Live data + your watchlist</h3>
         <p>Live crypto majors stream in real time. Track the thesis and build watchlists by conviction, not noise.</p>
@@ -278,7 +278,7 @@ footer .lnk a:hover{color:var(--red)}
         </div>
       </div>
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="journal" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Options-Aware Journal</span><span class="tag d">The edge</span></div>
         <h3>Log it the way you trade it</h3>
         <p>Shares, calls, puts or LEAPS — strike, expiry, contracts, premium, thesis and outcome. The data on yourself is the edge.</p>
@@ -289,7 +289,7 @@ footer .lnk a:hover{color:var(--red)}
         </div>
       </div>
 
-      <div class="mcard rv prem">
+      <div class="mcard rv prem" data-go="ai" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Magnate AI</span><span class="tag d">Inner Circle</span></div>
         <h3>Your strategist, on call</h3>
         <p>Trained on the Magnate frameworks. Won't hand you trades — makes you size them, pressure-test the thesis, and write it down first.</p>
@@ -300,7 +300,7 @@ footer .lnk a:hover{color:var(--red)}
         <div class="lock"><div class="ic">◈</div><b>Inner Circle</b><span>The personalized assistant</span><a href="products.html" class="btn btn-red">Unlock →</a></div>
       </div>
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="chat" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Live Community Chat</span><span class="tag d">The room</span></div>
         <h3>Talk it through, live</h3>
         <p>A fast, engaged room — not a noisy Discord. Setups, fills, and questions in real time, with Nathan actually present.</p>
@@ -310,7 +310,7 @@ footer .lnk a:hover{color:var(--red)}
         </div>
       </div>
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="learn" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">The Curriculum</span><span class="tag d">6 modules</span></div>
         <h3>A path, not a playlist</h3>
         <p>24 lessons: mindset → risk &amp; sizing → reading markets → the thesis → AI as an analyst → the journal habit. Progress tracked.</p>
@@ -321,7 +321,7 @@ footer .lnk a:hover{color:var(--red)}
         </div>
       </div>
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="resources" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Resource Library</span><span class="tag d">Use today</span></div>
         <h3>Templates, not theory</h3>
         <p>Options checklists, journal templates, position-sizing sheets, the AI prompt pack — organized to put to work immediately.</p>
@@ -332,7 +332,7 @@ footer .lnk a:hover{color:var(--red)}
         </div>
       </div>
 
-      <div class="mcard rv">
+      <div class="mcard rv" data-go="sessions" role="link" tabindex="0" title="Open in Magnate World">
         <div class="top"><span class="tag">Live Sessions</span><span class="tag d">Weekly</span></div>
         <h3>One call. One briefing.</h3>
         <p>Thursday 8PM ET — live Zoom with Nathan. Sunday nights — the written market briefing. Replays on demand.</p>
@@ -351,7 +351,7 @@ footer .lnk a:hover{color:var(--red)}
   <div class="wrap">
     <div class="sec-h center rv">
       <div class="n">02 / Try the tools</div>
-      <h2>The coolest part? <em>You can use it now.</em></h2>
+      <h2>Don’t just read about it. <em>Use it now.</em></h2>
       <p>Real tools from inside the platform. Accurate to the dollar at expiration — no fluff, no fake numbers.</p>
     </div>
     <div class="lab rv">
@@ -765,6 +765,13 @@ tickLive();setInterval(tickLive,12000);
   addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(()=>SC.forEach(s=>s.sz()),160);});
   (function loop(t){if(run)SC.forEach(s=>s.tick(t));requestAnimationFrame(loop);})(0);
 })();
+</script>
+<script>
+document.querySelectorAll('.mcard[data-go]').forEach(function(c){
+ function open(){location.href='magnate-world.html#'+c.dataset.go}
+ c.addEventListener('click',open);
+ c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+});
 </script>
 </body>
 </html>

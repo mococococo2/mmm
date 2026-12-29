@@ -627,8 +627,8 @@ var chat=get('chat',[
  {n:'Tevin B.',m:'this room is different. actually engaged.'}
 ]);
 const gate=$('#gate');
-if(name){gate.classList.add('hide');boot()}
-$('#gateGo').onclick=()=>{const v=$('#gateName').value.trim();if(!v)return;name=v;set('name',v);gate.classList.add('hide');boot()};
+if(name){gate.classList.add('hide');boot();hashGo()}
+$('#gateGo').onclick=()=>{const v=$('#gateName').value.trim();if(!v)return;name=v;set('name',v);gate.classList.add('hide');boot();hashGo()};
 $('#gateName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gateGo').click()});
 $('#signout').onclick=e=>{e.preventDefault();localStorage.removeItem(LS('name'));location.reload()};
 
@@ -636,8 +636,11 @@ function go(t){
  $$('.navx button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  $$('.tab').forEach(s=>s.classList.toggle('on',s.id===t));
  $('#side').classList.remove('open'); window.scrollTo(0,0);
+ try{history.replaceState(null,'','#'+t)}catch(e){}
 }
 window.go=go;
+function hashGo(){var h=location.hash.slice(1);if(h&&document.getElementById(h)&&document.querySelector('.navx button[data-t="'+h+'"]'))go(h)}
+window.addEventListener('hashchange',hashGo);
 $('#navx').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)});
 $('#mobtog').onclick=()=>$('#side').classList.toggle('open');
 
