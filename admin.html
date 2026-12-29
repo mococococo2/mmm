@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin — Magnate Ventures</title>
+<style>
+:root{--bg:#0A0A0A;--panel:#121212;--line:#262626;--tx:#F2F2F2;--dim:#9a9a9a;--red:#E11D2A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'Archivo',system-ui,sans-serif}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;letter-spacing:.03em;font-weight:400;margin:0}
+.mono{font-family:'DM Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+input,select,textarea,button{font:inherit;color:var(--tx);background:#0d0d0d;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+button{cursor:pointer;background:var(--red);border-color:var(--red);font-weight:600}button.g{background:transparent;border-color:var(--line)}button.s{padding:5px 10px;font-size:13px}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);padding:32px;border-radius:10px;display:grid;gap:14px}
+.box h1{font-size:2rem}.err{color:var(--red);min-height:1.2em;font-size:13px}
+#app{display:none;min-height:100vh;grid-template-columns:220px 1fr}
+aside{border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside .mono{margin:0 10px 14px}aside button{text-align:left;background:none;border:0;color:var(--dim);padding:10px}
+aside button.on{color:var(--tx);background:#1a1a1a;border-left:2px solid var(--red)}
+main{padding:28px;max-width:1000px;width:100%}main h2{font-size:1.8rem;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}.k b{display:block;font:2rem Anton,Impact;margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.row>*{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px}th{font-weight:500}
+.pill{padding:2px 8px;border-radius:99px;border:1px solid var(--red);color:var(--red);font-size:12px}
+.note{color:var(--dim);font-size:13px}.sec{display:none}.sec.on{display:block}
+@media(max-width:760px){#app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}aside .mono{display:none}aside button.on{border-left:0;border-bottom:2px solid var(--red)}main{padding:18px 16px}}
+
+.tb{display:flex;gap:6px;flex-wrap:wrap}.msg{padding:10px 0;border-bottom:1px solid var(--line)}.msg:last-child{border:0}
+</style></head><body>
+<div id="login"><form class="box" id="lf"><span class="mono">Magnate Ventures</span><h1>Admin Login</h1>
+<input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required>
+<button>Sign in</button><div class="err" id="err"></div><a href="index.html" class="note">← back to site</a></form></div>
+<div id="app"><aside><span class="mono">Admin</span>
+<button data-s="ov" class="on">Overview</button><button data-s="mem">Members</button><button data-s="ses">Sessions</button><button data-s="ann">Announcements</button><button data-s="mod">Community &amp; Chat</button><button data-s="msg">Messages</button><button data-s="set">Settings</button>
+<button id="out" style="margin-top:auto">Sign out</button></aside>
+<main>
+<div id="banner" class="card" style="display:none;border-color:var(--red)"></div>
+<section class="sec on" id="ov"><h2>Overview</h2><div class="kpis"><div class="k"><span class="mono">Members</span><b id="k1">0</b></div><div class="k"><span class="mono">Inner Circle</span><b id="k2">0</b></div><div class="k"><span class="mono">MRR (est.)</span><b id="k3">$0</b></div><div class="k"><span class="mono">Inbox</span><b id="k4">0</b></div></div>
+<div class="card"><h3>Next session</h3><p id="nx" class="note">None scheduled.</p></div></section>
+
+<section class="sec" id="mem"><h2>Members</h2><p class="note">Members self-signup in Magnate World (access code optional via MEMBER_CODE). Set tier / suspend here. Inner Circle unlocks Magnate AI.</p>
+<form class="row" id="mf"><input id="mn" placeholder="Name" required><input id="me" type="email" placeholder="Email" required><input id="mp" type="text" placeholder="Temp password (8+)" required minlength="8"><select id="mt"><option>Core Access</option><option>Inner Circle</option></select><button>Add member</button></form>
+<div class="card"><table><thead><tr><th>Name</th><th>Email</th><th>Tier</th><th>Status</th><th></th></tr></thead><tbody id="mb"></tbody></table><p class="row" style="margin:14px 0 0"><button class="g s" id="csv">Export CSV</button></p></div></section>
+
+<section class="sec" id="ses"><h2>Sessions</h2><p class="note">Appear on members' Live Sessions tab. Thursday 8PM ET Zoom is the standing call.</p><form class="row" id="sf"><input id="st" placeholder="Title" required><input id="sd" type="datetime-local" required><input id="sl" placeholder="Zoom link (https://…)"><button>Add</button></form>
+<div class="card"><table><tbody id="sb"></tbody></table></div></section>
+
+<section class="sec" id="ann"><h2>Announcements</h2><p class="note">Shown on every member's dashboard (latest 3).</p><form class="card" id="af"><input id="at" placeholder="Headline" style="width:100%;margin-bottom:8px" required><textarea id="ab" rows="3" placeholder="Message" style="width:100%;margin-bottom:8px" required></textarea><button>Post</button></form><div id="al"></div></section>
+
+<section class="sec" id="mod"><h2>Community &amp; Chat</h2><form class="row" id="cf"><input id="cm" placeholder="Post as Nathan (mod)…" required><select id="cw"><option value="chat.send">Live chat</option><option value="posts.add">Community</option></select><button>Send</button></form>
+<div class="card"><h3 style="margin-bottom:8px">Live chat</h3><div id="cl"></div></div><div class="card"><h3 style="margin-bottom:8px">Community posts</h3><div id="pl"></div></div></section>
+
+<section class="sec" id="msg"><h2>Messages</h2><div class="card" id="gb"></div></section>
+
+<section class="sec" id="set"><h2>Settings</h2><div class="card"><p>Login is checked server-side by <code>/api/admin</code>; data lives in Upstash Redis / Vercel KV.</p><p class="note">Env vars: <code>ADMIN_PASSWORD</code>, <code>ADMIN_SECRET</code>, <code>KV_REST_API_URL</code>, <code>KV_REST_API_TOKEN</code>, optional <code>MEMBER_CODE</code>, <code>ANTHROPIC_API_KEY</code>.</p></div></section>
+</main></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],P={'Core Access':49.99,'Inner Circle':79.99};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOKEN='';try{TOKEN=sessionStorage.getItem('mvtok')||''}catch(e){}
+async function post(url,b){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+const D=(action,x)=>post('/api/data',Object.assign({action,token:TOKEN},x||{}));
+function banner(t){const b=$('#banner');b.style.display=t?'block':'none';b.textContent=t||''}
+function show(){$('#login').style.display='none';$('#app').style.display='grid';refresh();setInterval(()=>{if(!document.hidden)refresh()},15000)}
+async function check(){if(!TOKEN)return;try{const r=await post('/api/admin',{action:'verify',token:TOKEN});if(r.ok)show()}catch(e){}}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';
+ try{const r=await post('/api/admin',{password:$('#pw').value});
+  if(r.ok){TOKEN=r.j.token;try{sessionStorage.setItem('mvtok',TOKEN)}catch(e){}show()}
+  else $('#err').textContent=r.j.error==='not_configured'?'Server not configured: set ADMIN_PASSWORD and ADMIN_SECRET.':'Wrong password.'}
+ catch(e){$('#err').textContent="Can't reach /api/admin (deploy to Vercel to log in)."}};
+$('#out').onclick=()=>{try{sessionStorage.removeItem('mvtok')}catch(e){}location.reload()};
+$$('aside [data-s]').forEach(b=>b.onclick=()=>{$$('aside [data-s]').forEach(x=>x.classList.toggle('on',x===b));$$('.sec').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s))});
+let M=[],S=[],A=[],G=[];
+async function refresh(){
+ const [m,b,c,p,g]=await Promise.all([D('members.list'),D('boot'),D('chat.list'),D('posts.list'),D('msgs.list')]);
+ if(m.status===401){try{sessionStorage.removeItem('mvtok')}catch(e){}return location.reload()}
+ if(m.status===503){banner('Database not connected. Add KV_REST_API_URL, KV_REST_API_TOKEN and ADMIN_SECRET in Vercel (Upstash Redis integration), then redeploy.');return}
+ banner('');M=m.j.items||[];S=(b.j.ses||[]).sort((x,y)=>x.d.localeCompare(y.d));A=b.j.ann||[];G=g.j.items||[];
+ render(c.j.items||[],p.j.items||[])}
+const act=(a,x)=>D(a,x).then(r=>{if(!r.ok)alert(r.j.error||'Failed');refresh();return r});
+function render(chat,posts){const act_=M.filter(x=>x.status==='active');
+ $('#k1').textContent=M.length;$('#k2').textContent=M.filter(x=>x.tier==='Inner Circle'&&x.status==='active').length;
+ $('#k3').textContent='$'+act_.reduce((n,x)=>n+P[x.tier],0).toFixed(2);$('#k4').textContent=G.length;
+ const nx=S.find(x=>new Date(x.d)>new Date());$('#nx').textContent=nx?nx.t+' — '+new Date(nx.d).toLocaleString():'None scheduled.';
+ $('#mb').innerHTML=M.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td><select data-tier="${esc(x.email)}"><option${x.tier==='Core Access'?' selected':''}>Core Access</option><option${x.tier==='Inner Circle'?' selected':''}>Inner Circle</option></select></td><td><span class="pill">${esc(x.status)}</span></td><td class="tb"><button class="g s" data-sus="${esc(x.email)}" data-st="${x.status==='active'?'suspended':'active'}">${x.status==='active'?'Suspend':'Restore'}</button><button class="g s" data-pw="${esc(x.email)}">Reset pw</button><button class="g s" data-dm="${esc(x.email)}">Delete</button></td></tr>`).join('')||'<tr><td class="note">No members yet.</td></tr>';
+ $('#sb').innerHTML=S.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(new Date(x.d).toLocaleString())}</td><td>${/^https?:\/\//.test(x.l||'')?`<a href="${esc(x.l)}" style="color:var(--red)" rel="noopener" target="_blank">link</a>`:''}</td><td><button class="g s" data-ds="${esc(x.id)}">Delete</button></td></tr>`).join('')||'<tr><td class="note">No sessions.</td></tr>';
+ $('#al').innerHTML=A.map(x=>`<div class="card"><h3>${esc(x.h)}</h3><p>${esc(x.b)}</p><span class="note">${esc(new Date(x.t).toLocaleDateString())}</span> <button class="g s" data-da="${esc(x.id)}">Delete</button></div>`).join('');
+ $('#cl').innerHTML=chat.slice().reverse().slice(0,40).map(x=>`<div class="msg"><b>${esc(x.n)}</b> <span class="note">${esc(new Date(x.t).toLocaleTimeString())}</span> <button class="g s" data-dc="${esc(x.id)}">Delete</button><br>${esc(x.m)}</div>`).join('')||'<p class="note">No chat yet.</p>';
+ $('#pl').innerHTML=posts.slice(0,40).map(x=>`<div class="msg"><b>${esc(x.n)}</b> <span class="note">${esc(new Date(x.t).toLocaleString())}</span> <button class="g s" data-dp="${esc(x.id)}">Delete</button><br>${esc(x.x)}</div>`).join('')||'<p class="note">No posts yet.</p>';
+ $('#gb').innerHTML=G.map(x=>`<div class="msg"><b>${esc(x.n)}</b> · <a href="mailto:${esc(x.e)}" style="color:var(--red)">${esc(x.e)}</a> ${esc(x.p)} <span class="note">${esc(x.i)} · ${esc(new Date(x.t).toLocaleString())}</span> <button class="g s" data-dg="${esc(x.id)}">Delete</button><p>${esc(x.m)}</p></div>`).join('')||'<p class="note">No messages yet.</p>'}
+document.addEventListener('click',e=>{const d=e.target.dataset||{};
+ if(d.dm&&confirm('Delete '+d.dm+'?'))act('member.delete',{email:d.dm});
+ if(d.sus)act('member.update',{email:d.sus,status:d.st});
+ if(d.pw){const p=prompt('New password for '+d.pw+' (8+ chars):');if(p)act('member.update',{email:d.pw,password:p})}
+ if(d.ds)act('ses.del',{id:d.ds});if(d.da)act('ann.del',{id:d.da});if(d.dc)act('chat.del',{id:d.dc});if(d.dp)act('posts.del',{id:d.dp});if(d.dg)act('msgs.del',{id:d.dg})});
+document.addEventListener('change',e=>{if(e.target.dataset.tier)act('member.update',{email:e.target.dataset.tier,tier:e.target.value})});
+$('#mf').onsubmit=async e=>{e.preventDefault();const r=await act('member.add',{name:$('#mn').value,email:$('#me').value,password:$('#mp').value,tier:$('#mt').value});if(r.ok)e.target.reset()};
+$('#sf').onsubmit=async e=>{e.preventDefault();const r=await act('ses.add',{t:$('#st').value,d:new Date($('#sd').value).toISOString(),l:$('#sl').value});if(r.ok)e.target.reset()};
+$('#af').onsubmit=async e=>{e.preventDefault();const r=await act('ann.add',{h:$('#at').value,b:$('#ab').value});if(r.ok)e.target.reset()};
+$('#cf').onsubmit=async e=>{e.preventDefault();const w=$('#cw').value;const r=await act(w,w==='chat.send'?{m:$('#cm').value}:{x:$('#cm').value});if(r.ok)e.target.reset()};
+$('#csv').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';const r=['Name,Email,Tier,Status,Joined',...M.map(x=>[x.name,x.email,x.tier,x.status,x.joined].map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r],{type:'text/csv'}));a.download='members.csv';a.click()};
+check();
+</script></body></html>

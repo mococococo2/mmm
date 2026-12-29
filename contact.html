@@ -623,8 +623,11 @@ document.querySelectorAll('form[data-demo]').forEach(f=>{
   f.addEventListener('submit',e=>{
     e.preventDefault();
     const btn=f.querySelector('[type=submit]');
-    if(btn){ const t=btn.textContent; btn.textContent='Sent — we\u2019ll be in touch'; btn.disabled=true;
-      setTimeout(()=>{btn.textContent=t;btn.disabled=false;f.reset();},3200); }
+    const v=[...f.querySelectorAll('input,select,textarea')].map(x=>x.value);
+    const t=btn?btn.textContent:''; if(btn){btn.disabled=true;btn.textContent='Sending\u2026'}
+    const done=ok=>{ if(btn){btn.textContent=ok?'Sent — we\u2019ll be in touch':'Couldn\u2019t send — email us directly'; setTimeout(()=>{btn.textContent=t;btn.disabled=false;if(ok)f.reset();},3200);} };
+    fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'contact',n:(v[0]+' '+v[1]).trim(),e:v[2],p:v[3],i:v[4],m:v[5]})})
+      .then(r=>done(r.ok)).catch(()=>done(false));
   });
 });
 

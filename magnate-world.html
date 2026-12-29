@@ -177,8 +177,20 @@ tr:last-child td{border-bottom:none}
     <div class="logo"><span class="bar"></span><span><b>Magnate</b><span>WORLD</span></span></div>
     <h1>Enter <em>Magnate</em><br>World.</h1>
     <p>The member platform. Learn, track the markets, practice, journal, and build with the room.</p>
-    <input id="gateName" type="text" placeholder="Your name" autocomplete="off">
-    <button id="gateGo">Enter the Platform</button>
+    <div id="gAuth" style="display:none">
+      <input id="gName" type="text" placeholder="Your name" autocomplete="name" style="display:none">
+      <input id="gEmail" type="email" placeholder="Email" autocomplete="email">
+      <input id="gPass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password">
+      <input id="gCode" type="text" placeholder="Member access code" style="display:none">
+      <button id="gAuthGo">Sign in</button>
+      <div class="mini" style="margin-top:12px"><a href="#" id="gSwitch">New here? Create an account</a></div>
+      <div class="mini" id="gErr" style="color:#E11D2A;min-height:1.2em"></div>
+    </div>
+    <div id="gDemo" style="display:none">
+      <input id="gateName" type="text" placeholder="Your name" autocomplete="off">
+      <button id="gateGo">Enter the Platform (demo)</button>
+      <div class="mini">Demo mode &mdash; server not connected.</div>
+    </div>
     <div class="mini">Members only · Not a member? <a href="products.html">Join the Ecosystem &rarr;</a></div>
   </div>
 </div>
@@ -217,8 +229,9 @@ tr:last-child td{border-bottom:none}
     <section class="tab on" id="dash">
       <div class="topbar">
         <div><h1>Welcome back, <em id="hi">Member</em></h1><div class="sub" id="today"></div></div>
-        <span class="pill r">Inner Circle</span>
+        <span class="pill r" id="tierPill">Inner Circle</span>
       </div>
+      <div id="annBox"></div>
       <div class="gl-band"><canvas id="glDash"></canvas><div class="cap"><div class="t">Magnate World</div><div class="s">Tech &middot; Sports &middot; Nightlife</div></div></div>
       <div class="card acc" style="margin-bottom:18px;display:flex;align-items:flex-start;gap:22px">
         <div style="font-family:var(--display);font-size:3rem;color:var(--red);line-height:.6">&ldquo;</div>
@@ -512,6 +525,7 @@ tr:last-child td{border-bottom:none}
     </section>
 
     <section class="tab" id="ai">
+      <div class="card acc" id="aiLock" style="display:none;margin-bottom:18px"><div class="sec-t">Inner Circle</div><p style="color:var(--text-dim)">Magnate AI is part of the Inner Circle tier. <a href="products.html" style="color:var(--red)">Upgrade &rarr;</a></p></div>
       <div class="topbar"><div><h1>Magnate <em style="color:var(--red);font-style:normal">AI</em></h1><div class="sub">Your strategist, on call</div></div></div>
       <div class="aiwrap">
         <div class="ailog" id="aiLog">
@@ -538,7 +552,7 @@ tr:last-child td{border-bottom:none}
           <button class="btn" id="chSend" style="padding:13px 26px">Send</button>
         </div>
       </div>
-      <div class="note">Demo room — messages persist in this browser. Connect a realtime backend (e.g. websocket / Firebase) for true multi-member chat before launch.</div>
+      <div class="note" id="chNote">Demo room — messages persist in this browser only (server not connected).</div>
     </section>
 
     <section class="tab" id="sessions">
@@ -558,6 +572,7 @@ tr:last-child td{border-bottom:none}
           <button class="btn sm ghost" style="margin-top:18px" onclick="go('resources')">Open the library &rarr;</button>
         </div>
       </div>
+      <div class="card" style="margin-top:18px;display:none" id="sesBox"><div class="sec-t">Upcoming &mdash; scheduled by Nathan</div><div id="sesList"></div></div>
       <div class="card" style="margin-top:18px">
         <div class="sec-t">1:1 Mentorship &mdash; By Request</div>
         <p style="color:var(--text-dim);font-size:.9rem;max-width:640px">Want a session built around exactly where you are? Direct mentorship outside the weekly cadence &mdash; clarity, structure, results.</p>
@@ -627,15 +642,73 @@ var chat=get('chat',[
  {n:'Tevin B.',m:'this room is different. actually engaged.'}
 ]);
 const gate=$('#gate');
-if(name){gate.classList.add('hide');boot();hashGo()}
 $('#gateGo').onclick=()=>{const v=$('#gateName').value.trim();if(!v)return;name=v;set('name',v);gate.classList.add('hide');boot();hashGo()};
 $('#gateName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gateGo').click()});
-$('#signout').onclick=e=>{e.preventDefault();localStorage.removeItem(LS('name'));location.reload()};
+$('#signout').onclick=e=>{e.preventDefault();localStorage.removeItem(LS('name'));localStorage.removeItem(LS('tok'));location.reload()};
+
+
+/* ===== Server connection (accounts, shared chat/community, announcements, sessions) ===== */
+let token=get('tok',''), online=false, me=null, chatOnline=1, annList=[], sesList=[];
+async function API(action,extra){
+ let r,j;
+ try{r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:action,token:token},extra||{}))});j=await r.json()}
+ catch(e){const er=new Error('offline');er.status=0;throw er}
+ if(!r.ok){const er=new Error(j.error||'err');er.status=r.status;throw er}return j}
+function apiErr(e){if(e.status===401||e.status===403){set('tok','');location.reload()}}
+async function authCall(body){
+ let r,j;try{r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json()}catch(e){return {status:0}}
+ return {status:r.status,j:j}}
+const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function enter(){gate.classList.add('hide');boot();hashGo()}
+function applyBoot(j){me=j.me;name=me.name;annList=j.ann||[];sesList=j.ses||[];online=true;
+ $('#tierPill').textContent=me.tier;renderAnn();renderSes();
+ const n=$('#chNote');if(n)n.textContent='Live room \u2014 shared with every member.'}
+function renderAnn(){const b=$('#annBox');if(!b)return;
+ b.innerHTML=annList.slice(0,3).map(a=>'<div class="card acc" style="margin-bottom:14px"><div class="sec-t">Announcement</div><h3 style="font-size:1.15rem;margin-bottom:6px">'+esc2(a.h)+'</h3><p style="color:var(--text-dim);font-size:.92rem;white-space:pre-wrap">'+esc2(a.b)+'</p></div>').join('')}
+function renderSes(){const b=$('#sesBox');if(!b)return;
+ const up=sesList.filter(s=>new Date(s.d)>new Date(Date.now()-3600e3)).sort((x,y)=>x.d.localeCompare(y.d));
+ b.style.display=up.length?'block':'none';
+ $('#sesList').innerHTML=up.map(s=>'<div class="lesson"><span style="color:var(--red)">&#9655;</span> <span>'+esc2(s.t)+'</span><span class="tm mono" style="margin-left:auto;font-size:10px;color:var(--text-faint)">'+esc2(new Date(s.d).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'</span>'+(s.l?' <a class="btn sm" style="margin-left:12px" target="_blank" rel="noopener" href="'+esc2(s.l)+'">Join</a>':'')+'</div>').join('')}
+async function pollChat(){if(!online)return;try{const j=await API('chat.list');chatOnline=j.online||1;chat.length=0;
+ j.items.forEach(i=>chat.push({n:i.n,m:i.m,me:!!me&&i.e===me.email,mod:!!i.mod}));renderChat()}catch(e){apiErr(e)}}
+async function sendOnline(){const i=$('#chMsg');const v=i.value.trim();if(!v)return;i.value='';
+ try{await API('chat.send',{m:v});pollChat()}catch(e){apiErr(e)}}
+async function pollPosts(){if(!online)return;try{const j=await API('posts.list');posts.length=0;
+ j.items.forEach(p=>posts.push({n:p.n,mod:p.mod,t:new Date(p.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),x:p.x}));renderPosts()}catch(e){apiErr(e)}}
+setInterval(()=>{if(!online||document.hidden)return;
+ if($('#chat').classList.contains('on'))pollChat();
+ if($('#community').classList.contains('on'))pollPosts()},4000);
+setInterval(async()=>{if(!online||document.hidden)return;try{const j=await API('boot');applyBoot(j)}catch(e){apiErr(e)}},60000);
+let signup=false;
+function gErr(t){$('#gErr').textContent=t||''}
+async function start(){
+ if(token){try{applyBoot(await API('boot'));pollChat();pollPosts();return enter()}
+  catch(e){if(e.status===401||e.status===403){token='';set('tok','')}else if(name){return enter()}}}
+ const p=await authCall({action:'ping'});
+ if(p.status===200){
+  $('#gAuth').style.display='block';
+  if(p.j.code)$('#gCode').dataset.need='1';
+  const sync=()=>{$('#gName').style.display=signup?'block':'none';$('#gCode').style.display=(signup&&$('#gCode').dataset.need)?'block':'none';
+   $('#gAuthGo').textContent=signup?'Create account':'Sign in';$('#gSwitch').textContent=signup?'Have an account? Sign in':'New here? Create an account';
+   $('#gPass').autocomplete=signup?'new-password':'current-password';gErr('')};
+  $('#gSwitch').onclick=e=>{e.preventDefault();signup=!signup;sync()};
+  const go2=async()=>{gErr('');const b={action:signup?'signup':'login',email:$('#gEmail').value,password:$('#gPass').value,name:$('#gName').value,code:$('#gCode').value};
+   $('#gAuthGo').disabled=true;const r=await authCall(b);$('#gAuthGo').disabled=false;
+   if(r.status===200){token=r.j.token;set('tok',token);try{applyBoot(await API('boot'));pollChat();pollPosts();enter()}catch(e){gErr('Could not load your account.')}}
+   else gErr(r.j&&r.j.error||'Server unreachable.')};
+  $('#gAuthGo').onclick=go2;[$('#gEmail'),$('#gPass'),$('#gName'),$('#gCode')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go2()}));
+ } else { // server not connected -> demo mode
+  $('#gDemo').style.display='block';
+  if(name){enter()}
+ }
+}
 
 function go(t){
  $$('.navx button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  $$('.tab').forEach(s=>s.classList.toggle('on',s.id===t));
  $('#side').classList.remove('open'); window.scrollTo(0,0);
+ if(t==='ai'&&$('#aiLock'))$('#aiLock').style.display=(online&&me&&me.tier!=='Inner Circle')?'block':'none';
+ if(online){if(t==='chat')pollChat();if(t==='community')pollPosts();}
  try{history.replaceState(null,'','#'+t)}catch(e){}
 }
 window.go=go;
@@ -800,12 +873,14 @@ $('#jAdd').onclick=()=>{
 };
 
 function renderPosts(){
- $('#cWrap').innerHTML=posts.map(p=>'<div class="thread"><div class="h"><div class="av">'+p.n[0]+'</div>'+
-   '<div class="nm">'+p.n+'</div><span class="tm">'+p.t+'</span></div>'+
-   '<p>'+p.x.replace(/</g,'&lt;')+'</p></div>').join('');
+ const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ $('#cWrap').innerHTML=posts.map(p=>'<div class="thread"><div class="h"><div class="av">'+E(p.n[0]||'?')+'</div>'+
+   '<div class="nm">'+E(p.n)+(p.mod?' <span class="mono" style="font-size:9px;color:var(--text-faint)">· mod</span>':'')+'</div><span class="tm">'+E(p.t)+'</span></div>'+
+   '<p>'+E(p.x)+'</p></div>').join('');
 }
 $('#cPost').onclick=()=>{
  const v=$('#cInput').value.trim(); if(!v)return;
+ if(online){$('#cInput').value='';API('posts.add',{x:v}).then(pollPosts).catch(apiErr);return}
  posts.unshift({n:name,t:'now',x:v}); set('posts',posts); $('#cInput').value=''; renderPosts();
 };
 $('#cInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cPost').click()});
@@ -1042,14 +1117,14 @@ function ooInit(){
 /* ===== Live Chat ===== */
 function renderChat(){
  const box=$('#chBox'); if(!box)return;
- $('#chOnline').textContent=(18+Math.floor(Math.random()*22))+' online';
+ $('#chOnline').textContent=online?(chatOnline+' active'):((18+Math.floor(Math.random()*22))+' online');
  box.innerHTML=chat.map(c=>'<div style="display:flex;gap:11px;align-items:flex-start'+(c.me?';flex-direction:row-reverse;text-align:right':'')+'">'+
   '<div style="width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:.78rem;'+(c.me||c.mod?'background:var(--red);color:#fff':'background:var(--ink-3);border:1px solid var(--line);color:var(--red)')+'">'+c.n[0].toUpperCase()+'</div>'+
-  '<div><div style="font-size:.78rem;font-weight:700">'+c.n+(c.mod?' <span class="mono" style="font-size:9px;color:var(--text-faint)">· mod</span>':'')+'</div>'+
+  '<div><div style="font-size:.78rem;font-weight:700">'+String(c.n).replace(/</g,'&lt;')+(c.mod?' <span class="mono" style="font-size:9px;color:var(--text-faint)">· mod</span>':'')+'</div>'+
   '<div style="font-size:.92rem;color:var(--text);margin-top:3px">'+c.m.replace(/</g,'&lt;')+'</div></div></div>').join('');
  box.scrollTop=box.scrollHeight;
 }
-function sendChat(){
+function sendChat(){ if(online){return sendOnline()}
  const i=$('#chMsg'); const v=i.value.trim(); if(!v)return;
  chat.push({n:(typeof name!=='undefined'&&name)?name:'You',m:v,me:true}); i.value=''; set('chat',chat); renderChat();
  setTimeout(()=>{const r=['respect the stop.','what\u2019s max loss on that?','journal it first.','clean — size it right.','that\u2019s the thesis. patience.'];
@@ -1130,6 +1205,8 @@ window.dl=dl;
  };
 })();
 
+
+start();
 </script>
 </body>
 </html>
